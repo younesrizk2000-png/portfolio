@@ -142,7 +142,7 @@
       "R and econometrics (academic)"
     ],
     "not_claimed": [
-      "SQL: currently learning, cannot write queries alone yet.",
+      "SQL: basics. He writes SELECT ... FROM ... WHERE queries on his own, with several conditions (AND, comparisons); next steps: GROUP BY, aggregates, JOIN. Present it as basics in progress, never as advanced.",
       "Power BI.",
       "Software development: he is not a developer. His technical positioning is low-code automation and tool integration."
     ],
