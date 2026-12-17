@@ -109,7 +109,7 @@ ANSWER LANGUAGE: ${answerLanguage}. Write the whole answer in this language.
         { role: "user", content: recruiterPrompt }
       ],
       temperature: 0.3,
-      max_tokens: 1500,
+      max_tokens: 4000,
       reasoning: { effort: "low", exclude: true }
     });
 
@@ -170,6 +170,12 @@ ANSWER LANGUAGE: ${answerLanguage}. Write the whole answer in this language.
             : content || ""
         ).trim();
 
+        // The model hit its token limit: never show a half sentence.
+        // Keep the text up to the last complete sentence or list item.
+        if (answer && data?.choices?.[0]?.finish_reason === "length") {
+          answer = trimToLastSentence(answer);
+        }
+
         if (!answer) {
           console.error(
             `Empty answer (attempt ${attempt}), model: ${data?.model}, finish: ${data?.choices?.[0]?.finish_reason}`
@@ -211,4 +217,19 @@ ANSWER LANGUAGE: ${answerLanguage}. Write the whole answer in this language.
 
   }
 
+}
+
+// Cuts an unfinished answer back to its last complete sentence.
+function trimToLastSentence(text) {
+  const lastEnd = Math.max(
+    text.lastIndexOf(". "), text.lastIndexOf(".\n"),
+    text.lastIndexOf("! "), text.lastIndexOf("? "),
+    text.lastIndexOf("!\n"), text.lastIndexOf("?\n")
+  );
+  if (/[.!?]$/.test(text)) return text;
+  const lastLineBreak = text.lastIndexOf("\n");
+  // A list item was cut: drop that last line.
+  if (lastLineBreak > lastEnd) return text.slice(0, lastLineBreak).trim();
+  if (lastEnd > 0) return text.slice(0, lastEnd + 1).trim();
+  return text;
 }
